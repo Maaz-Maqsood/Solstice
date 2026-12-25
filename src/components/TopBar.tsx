@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useWeatherTheme } from '../theme/WeatherTheme';
+import SolsticeLogo from './SolsticeLogo';
 import WeatherSymbol from './WeatherSymbol';
 
 type Props = {
@@ -15,9 +16,7 @@ export default function TopBar({ locating, onLocate, onSearch, onSettings }: Pro
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
-        <View style={[styles.mark, { backgroundColor: theme.accent }]}>
-          <WeatherSymbol name="sun" size={18} color={theme.isDark ? '#202638' : '#FFFAF1'} strokeWidth={2} />
-        </View>
+        <SolsticeLogo size={34} />
         <Text style={[styles.brandName, { color: theme.text }]}>SOLSTICE</Text>
       </View>
       <View style={styles.actions}>
@@ -37,8 +36,7 @@ export default function TopBar({ locating, onLocate, onSearch, onSettings }: Pro
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  mark: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandName: { fontSize: 12, fontWeight: '800', letterSpacing: 2.5 },
   actions: { flexDirection: 'row', gap: 9 },
   button: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
