@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
+import { getSunnyTemperatureBand } from '../utils/weather';
 
 export type WeatherTheme = {
   background: string;
@@ -248,6 +249,60 @@ const nightThemes: Record<WeatherKind, WeatherTheme> = {
   }),
 };
 
+const coolSunnyTheme: WeatherTheme = {
+  ...themes.sunny,
+  background: '#F1F7FC',
+  surface: '#FCFEFF',
+  raisedSurface: '#F6FAFD',
+  hero: '#D9EAF4',
+  text: '#263944',
+  muted: '#617782',
+  subtle: '#8A9DA5',
+  accent: '#71AFC6',
+  accentStrong: '#477F95',
+  accentSoft: '#E2F0F6',
+  border: '#D4E4EB',
+  divider: '#E5EEF2',
+  control: '#F1F7FA',
+};
+
+const hotSunnyTheme: WeatherTheme = {
+  ...themes.sunny,
+  background: '#FFF4F0',
+  surface: '#FFFCFA',
+  raisedSurface: '#FAEBE5',
+  hero: '#F2D1C9',
+  text: '#3B2828',
+  muted: '#7C5954',
+  subtle: '#A08079',
+  accent: '#C65042',
+  accentStrong: '#9E342F',
+  accentSoft: '#FBE4DD',
+  border: '#EED5CE',
+  divider: '#F4E4DE',
+  control: '#F9EAE4',
+};
+
+const coolSunnyNightTheme = createNightTheme({
+  background: '#172536',
+  surface: '#22374A',
+  raisedSurface: '#2C4356',
+  hero: '#364F61',
+  accent: '#9ACFDD',
+  accentSoft: '#2D4556',
+  border: '#455D6E',
+});
+
+const hotSunnyNightTheme = createNightTheme({
+  background: '#27191D',
+  surface: '#382329',
+  raisedSurface: '#432B33',
+  hero: '#58353A',
+  accent: '#FF9583',
+  accentSoft: '#4C3137',
+  border: '#604248',
+});
+
 const ThemeContext = createContext<WeatherTheme>(themes.sunny);
 
 function getWeatherKind(
@@ -277,9 +332,21 @@ export function getWeatherTheme(
   weatherColors = true,
   windSpeed = 0,
   windGusts = 0,
+  temperatureF?: number,
 ): WeatherTheme {
   if (!weatherColors) return themes.sunny;
   const kind = getWeatherKind(weatherCode, windSpeed, windGusts);
+  if (kind === 'sunny') {
+    const temperatureBand = temperatureF === undefined
+      ? 'moderate'
+      : getSunnyTemperatureBand(temperatureF);
+    if (temperatureBand === 'cool') {
+      return isDay ? coolSunnyTheme : coolSunnyNightTheme;
+    }
+    if (temperatureBand === 'hot') {
+      return isDay ? hotSunnyTheme : hotSunnyNightTheme;
+    }
+  }
   return isDay ? themes[kind] : nightThemes[kind];
 }
 

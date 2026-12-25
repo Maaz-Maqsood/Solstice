@@ -220,6 +220,7 @@ function AppContent() {
       settings.weatherColors,
       forecast?.current.wind_speed_10m,
       forecast?.current.wind_gusts_10m,
+      forecast?.current.temperature_2m,
     ),
     [forecast, settings.weatherColors],
   );

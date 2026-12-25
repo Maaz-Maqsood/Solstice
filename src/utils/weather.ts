@@ -1,5 +1,15 @@
 import type { Forecast, TemperatureUnit, TimeFormat } from "../types/weather";
 
+export type SunnyTemperatureBand = "cool" | "moderate" | "hot";
+
+export function getSunnyTemperatureBand(
+  temperatureF: number,
+): SunnyTemperatureBand {
+  if (temperatureF < 50) return "cool";
+  if (temperatureF > 77) return "hot";
+  return "moderate";
+}
+
 export type UVRiskLevel = "low" | "moderate" | "high" | "veryHigh" | "extreme";
 
 export function getUVGuidance(uvIndex: number) {
