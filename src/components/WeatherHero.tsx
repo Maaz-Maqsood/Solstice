@@ -1,9 +1,11 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { Forecast, Place, TemperatureUnit } from '../types/weather';
 import { useWeatherTheme } from '../theme/WeatherTheme';
 import { formatTemperature, formatWind, weatherDetails } from '../utils/weather';
 import CityLocalTime from './CityLocalTime';
 import WeatherSymbol from './WeatherSymbol';
+import WeatherScene from './WeatherScene';
 
 type Props = {
   place: Place;
@@ -45,7 +47,12 @@ export default function WeatherHero({
       <Text style={[styles.cityName, { color: theme.text }]}>{place.name}</Text>
       <Text style={[styles.countryName, { color: theme.muted }]}>{place.country || 'Your local forecast'}</Text>
 
-      <View style={[styles.card, { backgroundColor: theme.hero }]}>
+      <LinearGradient
+        colors={[theme.hero, theme.raisedSurface]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.card, { borderColor: theme.border }]}
+      >
         <View style={styles.actions}>
           <Pressable onPress={onToggleUnit} accessibilityLabel={`Switch to ${unit === 'F' ? 'Celsius' : 'Fahrenheit'}`} style={[styles.unitControl, { backgroundColor: theme.control }]}>
             <Text style={[styles.unitText, { color: theme.muted }, unit === 'C' && { color: theme.text, fontWeight: '800' }]}>°C</Text>
@@ -76,7 +83,13 @@ export default function WeatherHero({
             ) : null}
           </View>
           <View style={styles.weatherArt}>
-            <WeatherSymbol name={weather?.icon ?? 'sun'} size={68} color={theme.accent} strokeWidth={1.45} />
+            <WeatherScene
+              icon={weather?.icon ?? 'sun'}
+              weatherCode={forecast?.current.weather_code}
+              isDay={forecast?.current.is_day === 1}
+              windSpeed={forecast?.current.wind_speed_10m}
+              color={theme.accent}
+            />
           </View>
         </View>
         <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -96,7 +109,7 @@ export default function WeatherHero({
             <View><Text style={[styles.statValue, { color: theme.text }]}>{forecast ? `${formatTemperature(forecast.current.apparent_temperature, unit)}°` : '—'}</Text><Text style={[styles.statLabel, { color: theme.muted }]}>FEELS LIKE</Text></View>
           </View>
         </View>
-      </View>
+      </LinearGradient>
     </>
   );
 }
@@ -107,7 +120,7 @@ const styles = StyleSheet.create({
   liveLabel: { fontSize: 10, letterSpacing: 1.45, fontWeight: '700' },
   cityName: { fontSize: 36, fontWeight: '700', letterSpacing: -1.2 },
   countryName: { fontSize: 14, marginTop: 2, marginBottom: 22 },
-  card: { minHeight: 270, borderRadius: 24, padding: 22, overflow: 'hidden', marginBottom: 28 },
+  card: { minHeight: 270, borderRadius: 24, borderWidth: 1, padding: 22, overflow: 'hidden', marginBottom: 28 },
   actions: { position: 'absolute', right: 16, top: 16, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },
   unitControl: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, height: 32, borderRadius: 11 },
   unitText: { fontSize: 11, fontWeight: '600' },

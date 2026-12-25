@@ -8,13 +8,14 @@ type Props = {
   forecast: Forecast | null;
   loading: boolean;
   unit: TemperatureUnit;
+  onSelectDay: (dayIndex: number) => void;
 };
 
-export default function ForecastPage({ place, forecast, loading, unit }: Props) {
+export default function ForecastPage({ place, forecast, loading, unit, onSelectDay }: Props) {
   return (
     <>
-      <PageHeading title="7-day forecast" place={place} subtitle="A closer look at the week ahead." />
-      <WeeklyForecast forecast={forecast} loading={loading} unit={unit} />
+      <PageHeading title="7-day forecast" place={place} subtitle="Tap a day to explore its hourly weather and details." />
+      <WeeklyForecast forecast={forecast} loading={loading} unit={unit} onSelectDay={onSelectDay} />
       <RainOutlook forecast={forecast} />
     </>
   );

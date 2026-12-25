@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Forecast, TemperatureUnit } from '../types/weather';
 import { formatDay, formatTemperature, weatherDetails } from '../utils/weather';
 import { useWeatherTheme } from '../theme/WeatherTheme';
@@ -9,9 +9,10 @@ type Props = {
   forecast: Forecast | null;
   loading: boolean;
   unit: TemperatureUnit;
+  onSelectDay: (dayIndex: number) => void;
 };
 
-export default function WeeklyForecast({ forecast, loading, unit }: Props) {
+export default function WeeklyForecast({ forecast, loading, unit, onSelectDay }: Props) {
   const theme = useWeatherTheme();
   const lowest = forecast ? Math.min(...forecast.daily.temperature_2m_min) : 0;
   const highest = forecast ? Math.max(...forecast.daily.temperature_2m_max) : 1;
@@ -27,7 +28,13 @@ export default function WeeklyForecast({ forecast, loading, unit }: Props) {
           const rangeLeft = ((forecast.daily.temperature_2m_min[index] - lowest) / spread) * 100;
           const rangeWidth = ((forecast.daily.temperature_2m_max[index] - forecast.daily.temperature_2m_min[index]) / spread) * 100;
           return (
-            <View key={day} style={[styles.dayRow, index < forecast.daily.time.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.divider }]}>
+            <Pressable
+              key={day}
+              accessibilityRole="button"
+              accessibilityLabel={`View ${index === 0 ? 'today' : formatDay(day)} forecast details`}
+              onPress={() => onSelectDay(index)}
+              style={[styles.dayRow, index < forecast.daily.time.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.divider }]}
+            >
               <Text style={[styles.dayName, { color: theme.muted }, index === 0 && { color: theme.text }]}>{index === 0 ? 'Today' : formatDay(day)}</Text>
               <WeatherSymbol name={details.icon} size={18} color={theme.accentStrong} strokeWidth={1.8} />
               <View style={styles.dayDescription}>
@@ -40,7 +47,7 @@ export default function WeeklyForecast({ forecast, loading, unit }: Props) {
               </View>
               <Text style={[styles.high, { color: theme.text }]}>{formatTemperature(forecast.daily.temperature_2m_max[index], unit)}°</Text>
               <Text style={[styles.low, { color: theme.subtle }]}>{formatTemperature(forecast.daily.temperature_2m_min[index], unit)}°</Text>
-            </View>
+            </Pressable>
           );
         }) : (
           <View style={styles.empty}>

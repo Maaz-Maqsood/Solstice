@@ -19,7 +19,7 @@ export async function fetchForecast(place: Place): Promise<Forecast> {
     longitude: String(place.longitude),
     current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,is_day,uv_index,dew_point_2m,visibility,surface_pressure,cloud_cover',
     hourly: 'temperature_2m,precipitation_probability,weather_code,is_day',
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset,daylight_duration,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset,daylight_duration,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max',
     temperature_unit: 'fahrenheit',
     wind_speed_unit: 'mph',
     precipitation_unit: 'inch',

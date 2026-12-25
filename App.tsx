@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import * as Location from 'expo-location';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AirQualityPage from './src/components/AirQualityPage';
+import DayDetailPage from './src/components/DayDetailPage';
 import ErrorBanner from './src/components/ErrorBanner';
 import ForecastPage from './src/components/ForecastPage';
 import PageTabBar, { type PageName } from './src/components/PageTabBar';
@@ -13,6 +15,7 @@ import SettingsModal from './src/components/SettingsModal';
 import SavedPlacesPage from './src/components/SavedPlacesPage';
 import TopBar from './src/components/TopBar';
 import TodayPage from './src/components/TodayPage';
+import WeatherBackdrop from './src/components/WeatherBackdrop';
 import { SettingsProvider, useSettings } from './src/settings/SettingsContext';
 import { fetchAirQuality, fetchForecast } from './src/services/openMeteo';
 import { getWeatherTheme, WeatherThemeProvider } from './src/theme/WeatherTheme';
@@ -58,6 +61,7 @@ function AppContent() {
   const [favorites, setFavorites] = useState<Place[]>([]);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const [activePage, setActivePage] = useState<PageName>('today');
+  const [selectedForecastDay, setSelectedForecastDay] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [locating, setLocating] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -206,6 +210,7 @@ function AppContent() {
 
   const choosePlace = (nextPlace: SearchResult | Place) => {
     setSearchOpen(false);
+    setSelectedForecastDay(null);
     void loadForecast(nextPlace);
   };
 
@@ -252,6 +257,7 @@ function AppContent() {
         latitude: current.coords.latitude,
         longitude: current.coords.longitude,
       };
+      setSelectedForecastDay(null);
       void AsyncStorage.setItem(CURRENT_LOCATION_KEY, JSON.stringify(currentPlace)).catch(() => {
         setError('Your current-location city could not be saved on this device.');
       });
@@ -268,6 +274,13 @@ function AppContent() {
       <SafeAreaProvider>
       <SafeAreaView style={[styles.background, { backgroundColor: theme.background }]}>
         <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+        <LinearGradient
+          colors={[theme.background, theme.raisedSurface]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          pointerEvents="none"
+          style={styles.backgroundGradient}
+        />
         <View style={styles.header}>
         <TopBar
           locating={locating}
@@ -277,7 +290,7 @@ function AppContent() {
         />
         </View>
         {error ? <View style={styles.error}><ErrorBanner message={error} onRetry={() => void loadForecast(place)} /></View> : null}
-        <ScrollView key={activePage} style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView key={`${activePage}-${selectedForecastDay ?? 'main'}`} style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {activePage === 'today' ? (
             <TodayPage
               place={place}
@@ -292,8 +305,23 @@ function AppContent() {
               onRefresh={() => void loadForecast(place)}
             />
           ) : null}
-          {activePage === 'forecast' ? (
-            <ForecastPage place={place} forecast={forecast} loading={loading} unit={unit} />
+          {activePage === 'forecast' && selectedForecastDay === null ? (
+            <ForecastPage
+              place={place}
+              forecast={forecast}
+              loading={loading}
+              unit={unit}
+              onSelectDay={setSelectedForecastDay}
+            />
+          ) : null}
+          {activePage === 'forecast' && selectedForecastDay !== null ? (
+            <DayDetailPage
+              place={place}
+              forecast={forecast}
+              dayIndex={selectedForecastDay}
+              unit={unit}
+              onBack={() => setSelectedForecastDay(null)}
+            />
           ) : null}
           {activePage === 'air' ? (
             <AirQualityPage
@@ -321,7 +349,20 @@ function AppContent() {
             <Text style={[styles.footerSubtext, { color: theme.subtle }]}>Open data · CC BY 4.0</Text>
           </View>
         </ScrollView>
-        <PageTabBar activePage={activePage} onChange={setActivePage} />
+        <PageTabBar
+          activePage={activePage}
+          onChange={(page) => {
+            setSelectedForecastDay(null);
+            setActivePage(page);
+          }}
+        />
+        {forecast ? (
+          <WeatherBackdrop
+            weatherCode={forecast.current.weather_code}
+            isDay={forecast.current.is_day === 1}
+            windSpeed={forecast.current.wind_speed_10m}
+          />
+        ) : null}
         <SearchModal
           visible={searchOpen}
           onClose={() => setSearchOpen(false)}
@@ -342,6 +383,7 @@ function AppContent() {
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
+  backgroundGradient: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   header: { paddingHorizontal: 22, paddingTop: 14, maxWidth: 664, width: '100%', alignSelf: 'center' },
   error: { paddingHorizontal: 22, maxWidth: 664, width: '100%', alignSelf: 'center' },
   scroll: { flex: 1 },

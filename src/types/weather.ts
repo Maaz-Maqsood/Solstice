@@ -54,7 +54,8 @@ export type IconName =
   | 'arrowDownRight'
   | 'settings'
   | 'eye'
-  | 'gauge';
+  | 'gauge'
+  | 'chevronLeft';
 
 export type Forecast = {
   timezone: string;
@@ -92,6 +93,7 @@ export type Forecast = {
     daylight_duration: number[];
     precipitation_probability_max: Array<number | null>;
     precipitation_sum: number[];
+    wind_speed_10m_max: number[];
     wind_gusts_10m_max: number[];
   };
 };

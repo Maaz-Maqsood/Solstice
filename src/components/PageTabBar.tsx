@@ -31,7 +31,7 @@ export default function PageTabBar({ activePage, onChange }: Props) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               onPress={() => onChange(tab.name)}
-              style={styles.tab}
+              style={[styles.tab, active && { backgroundColor: theme.accentSoft }]}
             >
               <WeatherSymbol name={tab.icon} size={19} color={active ? theme.accentStrong : theme.subtle} />
               <Text style={[styles.label, { color: active ? theme.accentStrong : theme.subtle }]}>{tab.label}</Text>
@@ -46,6 +46,6 @@ export default function PageTabBar({ activePage, onChange }: Props) {
 const styles = StyleSheet.create({
   container: { borderTopWidth: 1 },
   tabs: { width: '100%', maxWidth: 620, alignSelf: 'center', flexDirection: 'row', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 5 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 47, gap: 4 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 47, marginHorizontal: 4, borderRadius: 15, gap: 4 },
   label: { fontSize: 10, fontWeight: '600' },
 });
