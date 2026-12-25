@@ -13,6 +13,7 @@ import {
 } from '../utils/weather';
 import PageHeading from './PageHeading';
 import SectionTitle from './SectionTitle';
+import SolarPath from './SolarPath';
 import WeatherMetricCard from './WeatherMetricCard';
 import WeatherSymbol from './WeatherSymbol';
 
@@ -66,6 +67,8 @@ export default function DayDetailPage({ place, forecast, dayIndex, unit, onBack 
           </View>
         </View>
       </View>
+
+      <SolarPath forecast={forecast} dayIndex={dayIndex} />
 
       <View style={styles.metrics}>
         <WeatherMetricCard label="UV MAX" value={forecast.daily.uv_index_max[dayIndex].toFixed(1)} icon="sun" />

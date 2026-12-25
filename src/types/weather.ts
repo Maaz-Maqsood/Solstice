@@ -46,6 +46,7 @@ export type IconName =
   | 'sunset'
   | 'navigation'
   | 'search'
+  | 'share'
   | 'refresh'
   | 'star'
   | 'close'

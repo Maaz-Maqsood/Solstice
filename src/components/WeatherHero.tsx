@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Forecast, Place, TemperatureUnit } from '../types/weather';
 import { useWeatherTheme } from '../theme/WeatherTheme';
@@ -17,6 +17,7 @@ type Props = {
   onToggleFavorite: () => void;
   onToggleUnit: () => void;
   onRefresh: () => void;
+  onShare: () => void;
 };
 
 export default function WeatherHero({
@@ -29,8 +30,11 @@ export default function WeatherHero({
   onToggleFavorite,
   onToggleUnit,
   onRefresh,
+  onShare,
 }: Props) {
   const theme = useWeatherTheme();
+  const canShare = Platform.OS !== 'web'
+    || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
   const weather = forecast
     ? weatherDetails(forecast.current.weather_code, forecast.current.is_day === 1)
     : null;
@@ -62,6 +66,25 @@ export default function WeatherHero({
           <Pressable onPress={onRefresh} accessibilityLabel="Refresh weather" style={[styles.actionButton, { backgroundColor: theme.control }]}>
             {refreshing ? <ActivityIndicator size="small" color={theme.accentStrong} /> : <WeatherSymbol name="refresh" size={17} color={theme.accentStrong} />}
           </Pressable>
+          {canShare ? (
+            <Pressable
+              onPress={onShare}
+              disabled={!forecast}
+              accessibilityRole="button"
+              accessibilityLabel="Share weather forecast"
+              style={[
+                styles.actionButton,
+                { backgroundColor: theme.control },
+                !forecast && styles.disabledAction,
+              ]}
+            >
+              <WeatherSymbol
+                name="share"
+                size={17}
+                color={forecast ? theme.accentStrong : theme.subtle}
+              />
+            </Pressable>
+          ) : null}
           <Pressable onPress={onToggleFavorite} accessibilityLabel={favorite ? 'Remove saved place' : 'Save this place'} style={[styles.actionButton, { backgroundColor: theme.control }]}>
             <WeatherSymbol name="star" size={17} color={favorite ? theme.accent : theme.accentStrong} fill={favorite ? theme.accent : 'none'} />
           </Pressable>
@@ -126,6 +149,7 @@ const styles = StyleSheet.create({
   unitText: { fontSize: 11, fontWeight: '600' },
   unitDivider: { marginHorizontal: 4, fontSize: 11 },
   actionButton: { width: 32, height: 32, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  disabledAction: { opacity: 0.55 },
   heroMain: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 165, paddingTop: 19 },
   eyebrow: { fontSize: 10, letterSpacing: 1.6, fontWeight: '700', marginBottom: 3 },
   temperature: { fontSize: 76, lineHeight: 86, fontWeight: '300', letterSpacing: -4 },

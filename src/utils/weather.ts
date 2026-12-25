@@ -1,4 +1,72 @@
-import type { TemperatureUnit, TimeFormat } from "../types/weather";
+import type { Forecast, TemperatureUnit, TimeFormat } from "../types/weather";
+
+export type UVRiskLevel = "low" | "moderate" | "high" | "veryHigh" | "extreme";
+
+export function getUVGuidance(uvIndex: number) {
+  if (uvIndex < 3) {
+    return {
+      level: "low",
+      label: "Low",
+      advice: "UV is low. Enjoy the outdoors; protection is usually optional.",
+    } as const;
+  }
+  if (uvIndex < 6) {
+    return {
+      level: "moderate",
+      label: "Moderate",
+      advice: "Use sunscreen and seek shade around midday.",
+    } as const;
+  }
+  if (uvIndex < 8) {
+    return {
+      level: "high",
+      label: "High",
+      advice: "Use SPF 30+, wear a hat, and seek shade at midday.",
+    } as const;
+  }
+  if (uvIndex < 11) {
+    return {
+      level: "veryHigh",
+      label: "Very high",
+      advice: "Limit midday sun. Cover up and use SPF 30+.",
+    } as const;
+  }
+  return {
+    level: "extreme",
+    label: "Extreme",
+    advice: "Avoid midday sun and use full sun protection.",
+  } as const;
+}
+
+export function getDriestDaylightWindow(
+  forecast: Forecast,
+): { start: string; end: string; rainChance: number } | null {
+  const { hourly, current } = forecast;
+  const currentIndex = hourly.time.findIndex((time) => time >= current.time);
+  if (currentIndex < 0) return null;
+
+  const lastStartIndex = Math.min(hourly.time.length - 3, currentIndex + 22);
+  let driestWindow: { start: string; end: string; rainChance: number } | null =
+    null;
+
+  for (let index = currentIndex; index <= lastStartIndex; index += 1) {
+    if (hourly.is_day[index] !== 1 || hourly.is_day[index + 1] !== 1) continue;
+
+    const rainChance = Math.max(
+      hourly.precipitation_probability[index],
+      hourly.precipitation_probability[index + 1],
+    );
+    if (driestWindow && rainChance >= driestWindow.rainChance) continue;
+
+    driestWindow = {
+      start: hourly.time[index],
+      end: hourly.time[index + 2],
+      rainChance,
+    };
+  }
+
+  return driestWindow;
+}
 
 export function weatherDetails(code: number, isDay = true) {
   if (code === 0)
@@ -34,7 +102,24 @@ export function formatWind(valueMph: number, unit: TemperatureUnit) {
 }
 
 export function formatWindDirection(value: number) {
-  const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  const directions = [
+    "N",
+    "NNE",
+    "NE",
+    "ENE",
+    "E",
+    "ESE",
+    "SE",
+    "SSE",
+    "S",
+    "SSW",
+    "SW",
+    "WSW",
+    "W",
+    "WNW",
+    "NW",
+    "NNW",
+  ];
   const direction = directions[Math.round(value / 22.5) % directions.length];
   return `${direction} · ${Math.round(value)}°`;
 }
@@ -50,7 +135,10 @@ export function formatPressure(valueHpa: number, unit: TemperatureUnit) {
     : `${(valueHpa * 0.02953).toFixed(2)} inHg`;
 }
 
-export function formatPrecipitation(valueInches: number, unit: TemperatureUnit) {
+export function formatPrecipitation(
+  valueInches: number,
+  unit: TemperatureUnit,
+) {
   return unit === "C"
     ? `${(valueInches * 25.4).toFixed(1)} mm`
     : `${valueInches.toFixed(2)} in`;
@@ -83,7 +171,11 @@ export function formatLocalTime(value: string, timeFormat: TimeFormat = "24h") {
   return formatHour(value, timeFormat);
 }
 
-export function formatCityTime(timezone: string, timeFormat: TimeFormat, date = new Date()) {
+export function formatCityTime(
+  timezone: string,
+  timeFormat: TimeFormat,
+  date = new Date(),
+) {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: timezone,
     hour: "2-digit",

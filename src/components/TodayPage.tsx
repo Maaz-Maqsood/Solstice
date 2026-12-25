@@ -1,6 +1,8 @@
 import type { Forecast, Place, TemperatureUnit } from '../types/weather';
 import HourlyForecast from './HourlyForecast';
+import OutdoorWindowCard from './OutdoorWindowCard';
 import RainOutlook from './RainOutlook';
+import SunSafetyCard from './SunSafetyCard';
 import WeatherHero from './WeatherHero';
 
 type Props = {
@@ -12,6 +14,7 @@ type Props = {
   onToggleFavorite: () => void;
   onToggleUnit: () => void;
   onRefresh: () => void;
+  onShare: () => void;
 };
 
 export default function TodayPage({
@@ -23,6 +26,7 @@ export default function TodayPage({
   onToggleFavorite,
   onToggleUnit,
   onRefresh,
+  onShare,
 }: Props) {
   return (
     <>
@@ -36,9 +40,12 @@ export default function TodayPage({
         onToggleFavorite={onToggleFavorite}
         onToggleUnit={onToggleUnit}
         onRefresh={onRefresh}
+        onShare={onShare}
       />
       <HourlyForecast forecast={forecast} loading={loading} unit={unit} />
       <RainOutlook forecast={forecast} />
+      <OutdoorWindowCard forecast={forecast} />
+      <SunSafetyCard forecast={forecast} />
     </>
   );
 }

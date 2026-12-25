@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AirQualityPage from './src/components/AirQualityPage';
 import DayDetailPage from './src/components/DayDetailPage';
@@ -20,7 +20,7 @@ import { SettingsProvider, useSettings } from './src/settings/SettingsContext';
 import { fetchAirQuality, fetchForecast } from './src/services/openMeteo';
 import { getWeatherTheme, WeatherThemeProvider } from './src/theme/WeatherTheme';
 import type { AirQuality, Forecast, Place, SearchResult, TemperatureUnit } from './src/types/weather';
-import { samePlace } from './src/utils/weather';
+import { formatTemperature, formatWind, samePlace, weatherDetails } from './src/utils/weather';
 
 const FAVORITES_KEY = 'solstice.saved-places.v1';
 const CURRENT_LOCATION_KEY = 'solstice.current-location.v1';
@@ -128,6 +128,26 @@ function AppContent() {
     }
   }, []);
 
+  const shareForecast = useCallback(async () => {
+    if (!forecast) return;
+    const condition = weatherDetails(
+      forecast.current.weather_code,
+      forecast.current.is_day === 1,
+    );
+    const message = [
+      `${place.name}${place.country ? `, ${place.country}` : ''}: ${condition.label}, ${formatTemperature(forecast.current.temperature_2m, unit)}°${unit}.`,
+      `Feels like ${formatTemperature(forecast.current.apparent_temperature, unit)}°${unit} · Wind ${formatWind(forecast.current.wind_speed_10m, unit)} · Humidity ${forecast.current.relative_humidity_2m}%.`,
+      `UV index ${forecast.current.uv_index.toFixed(1)}. Weather by Open-Meteo.`,
+    ].join('\n');
+
+    try {
+      await Share.share({ title: `Weather in ${place.name}`, message });
+    } catch (caught) {
+      if (caught instanceof Error && caught.name === 'AbortError') return;
+      setError(caught instanceof Error ? caught.message : 'Unable to share the forecast.');
+    }
+  }, [forecast, place, unit]);
+
   useEffect(() => {
     let active = true;
     const restoreCurrentPlace = async () => {
@@ -194,7 +214,13 @@ function AppContent() {
     [favorites, place],
   );
   const theme = useMemo(
-    () => getWeatherTheme(forecast?.current.weather_code, forecast?.current.is_day === 1, settings.weatherColors),
+    () => getWeatherTheme(
+      forecast?.current.weather_code,
+      forecast?.current.is_day === 1,
+      settings.weatherColors,
+      forecast?.current.wind_speed_10m,
+      forecast?.current.wind_gusts_10m,
+    ),
     [forecast, settings.weatherColors],
   );
 
@@ -303,6 +329,7 @@ function AppContent() {
                 measurementSystem: settings.measurementSystem === 'metric' ? 'imperial' : 'metric',
               })}
               onRefresh={() => void loadForecast(place)}
+              onShare={() => void shareForecast()}
             />
           ) : null}
           {activePage === 'forecast' && selectedForecastDay === null ? (

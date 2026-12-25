@@ -1,5 +1,5 @@
 import { Animated, Easing, StyleSheet, View } from "react-native";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { IconName } from "../types/weather";
 import useReducedMotion from "../hooks/useReducedMotion";
 import WeatherSymbol from "./WeatherSymbol";
@@ -31,6 +31,13 @@ const PARTICLE_POSITIONS = [
   { left: 87, top: 26 },
   { left: 20, top: 75 },
 ];
+const SUN_ORBIT_INPUT = Array.from({ length: 17 }, (_, index) => index / 16);
+const SUN_ORBIT_X = SUN_ORBIT_INPUT.map((progress) =>
+  9 * Math.sin(progress * Math.PI * 2),
+);
+const SUN_ORBIT_Y = SUN_ORBIT_INPUT.map((progress) =>
+  -9 * Math.cos(progress * Math.PI * 2),
+);
 
 function getSceneType(
   weatherCode: number | undefined,
@@ -210,8 +217,10 @@ export default function WeatherScene({
 }: Props) {
   const reducedMotion = useReducedMotion();
   const sceneType = getSceneType(weatherCode, isDay);
-  const phase = useRef(new Animated.Value(0)).current;
-  const spin = useRef(new Animated.Value(0)).current;
+  const shouldOrbitSun =
+    sceneType === "sun" && (weatherCode === undefined || weatherCode === 0);
+  const [sunOrbit] = useState(() => new Animated.Value(0));
+  const [stormFlash] = useState(() => new Animated.Value(0));
   const windy = windSpeed >= 15;
   const particleKind: ParticleKind | null =
     sceneType === "rain" || sceneType === "storm"
@@ -235,74 +244,58 @@ export default function WeatherScene({
         : particleKind
           ? 5
           : 0;
-  const pulseOpacity = phase.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.12, 0.24],
+  const sunTranslateX = sunOrbit.interpolate({
+    inputRange: SUN_ORBIT_INPUT,
+    outputRange: SUN_ORBIT_X,
   });
-  const pulseScale = phase.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.92, 1.08],
+  const sunTranslateY = sunOrbit.interpolate({
+    inputRange: SUN_ORBIT_INPUT,
+    outputRange: SUN_ORBIT_Y,
   });
-  const iconRotation =
-    sceneType === "sun"
-      ? spin.interpolate({
-          inputRange: [0, 1],
-          outputRange: ["0deg", "360deg"],
-        })
-      : phase.interpolate({
-          inputRange: [0, 0.5, 1],
-          outputRange: ["-2deg", "2deg", "-2deg"],
-        });
-  const iconDrift = phase.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-2, 2],
-  });
-  const stormFlash = phase.interpolate({
+  const flashOpacity = stormFlash.interpolate({
     inputRange: [0, 0.42, 0.46, 0.5, 1],
     outputRange: [0, 0, 0.65, 0, 0],
   });
 
   useEffect(() => {
-    phase.setValue(0);
-    spin.setValue(0);
-    if (reducedMotion) return undefined;
+    sunOrbit.setValue(0);
+    if (reducedMotion || !shouldOrbitSun) return undefined;
 
-    const drift = Animated.loop(
+    const orbit = Animated.loop(
+      Animated.timing(sunOrbit, {
+        toValue: 1,
+        duration: 12000,
+        easing: Easing.linear,
+        useNativeDriver: false,
+      }),
+    );
+    orbit.start();
+    return () => orbit.stop();
+  }, [reducedMotion, shouldOrbitSun, sunOrbit]);
+
+  useEffect(() => {
+    stormFlash.setValue(0);
+    if (reducedMotion || sceneType !== "storm") return undefined;
+
+    const lightning = Animated.loop(
       Animated.sequence([
-        Animated.timing(phase, {
+        Animated.delay(1700),
+        Animated.timing(stormFlash, {
           toValue: 1,
-          duration: 2300,
-          easing: Easing.inOut(Easing.sin),
+          duration: 90,
           useNativeDriver: false,
         }),
-        Animated.timing(phase, {
+        Animated.timing(stormFlash, {
           toValue: 0,
-          duration: 2300,
-          easing: Easing.inOut(Easing.sin),
+          duration: 240,
           useNativeDriver: false,
         }),
+        Animated.delay(2800),
       ]),
     );
-    drift.start();
-
-    if (sceneType === "sun") {
-      const sunRotation = Animated.loop(
-        Animated.timing(spin, {
-          toValue: 1,
-          duration: 28000,
-          easing: Easing.linear,
-          useNativeDriver: false,
-        }),
-      );
-      sunRotation.start();
-      return () => {
-        drift.stop();
-        sunRotation.stop();
-      };
-    }
-
-    return () => drift.stop();
-  }, [phase, reducedMotion, sceneType, spin]);
+    lightning.start();
+    return () => lightning.stop();
+  }, [reducedMotion, sceneType, stormFlash]);
 
   return (
     <View
@@ -316,8 +309,7 @@ export default function WeatherScene({
             styles.glow,
             {
               backgroundColor: color,
-              opacity: pulseOpacity,
-              transform: [{ scale: pulseScale }],
+              opacity: 0.16,
             },
           ]}
         />
@@ -326,7 +318,7 @@ export default function WeatherScene({
         <Animated.View
           style={[
             styles.flash,
-            { backgroundColor: color, opacity: stormFlash },
+            { backgroundColor: color, opacity: flashOpacity },
           ]}
         />
       ) : null}
@@ -361,14 +353,8 @@ export default function WeatherScene({
           styles.weatherIcon,
           {
             transform: [
-              { translateX: iconDrift },
-              {
-                translateY: iconDrift.interpolate({
-                  inputRange: [-2, 2],
-                  outputRange: [2, -2],
-                }),
-              },
-              { rotate: iconRotation },
+              { translateX: shouldOrbitSun ? sunTranslateX : 0 },
+              { translateY: shouldOrbitSun ? sunTranslateY : 0 },
             ],
           },
         ]}
