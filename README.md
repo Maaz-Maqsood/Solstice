@@ -1,20 +1,151 @@
-# Solstice
+# ☀️ Solstice
 
-A minimalist, four-page weather app built with Expo and React Native. It uses one consistent, fine-line Lucide icon set across weather and interface controls, paired with more vivid day/night palettes for clear, cloudy, rainy, snowy, thunderstorm, severe-storm, and extreme-wind conditions. On clear and mostly clear days, temperature adds a cool palette below 10°C, a warm palette from 10–25°C, and a deep red heat palette above 25°C. Extreme winds use a hurricane-inspired palette; tsunami data and alerts are not provided by the weather source. Full-screen weather effects animate sunshine, moonlight and stars, drifting clouds, wind, rain, snow, fog, and storm flashes, and respect the device's reduced-motion preference. On the home card, only a clear-weather sun travels in a small circle; other weather symbols remain still. The Today page includes a temperature trend chart, a two-hour daylight window with the lowest forecast rain chance, a sun-safety outlook with UV risk levels and protection guidance, and a shareable current forecast. Navigate between Today, Forecast, Air Quality, and Saved Places. Features include current conditions, a live city-local clock formatted for the selected location's timezone, configurable metric or imperial units, 12- or 24-hour time, optional weather-responsive colors, a 24-hour hourly forecast, daily rain probabilities, tappable 7-day forecasts with per-day hourly details, wind direction and gusts, dew point, visibility, pressure, cloud cover, daylight duration, a rain outlook, local air quality with health guidance, city search, optional current-location weather, and a multi-city weather watchlist.
+### Weather, with a little more atmosphere.
 
-## Run locally
+A minimalist weather experience built with **Expo** and **React Native**.
 
-```sh
+Beautiful day-and-night palettes, subtle animated weather effects, detailed forecasts, air-quality insights, and a multi-city watchlist — all in one calm, carefully considered interface.
+
+**Expo · React Native · Open-Meteo · No API key required**
+
+---
+
+## ✨ Overview
+
+Solstice is a four-page weather app designed to make everyday forecasts feel clear, useful, and a little more alive.
+
+Its visual language adapts to the weather: distinct day and night palettes respond to clear skies, clouds, rain, snow, thunderstorms, severe storms, and extreme winds. Full-screen atmospheric effects bring those conditions to life with sunshine, moonlight, stars, drifting clouds, wind, rain, snow, fog, and storm flashes.
+
+The interface stays intentionally restrained. Weather and controls share one consistent, fine-line **Lucide** icon set, while motion respects the device's reduced-motion preference.
+
+## 🌤️ Features
+
+### Weather at a glance
+
+- Current weather conditions and temperature.
+- A live clock showing the selected city's local time.
+- Optional weather-responsive interface colors.
+- Metric or imperial units.
+- 12-hour or 24-hour time display.
+- Optional weather for your current location.
+
+### Forecasts with more detail
+
+- 24-hour hourly forecast.
+- Seven-day forecast with tappable daily details and per-day hourly forecasts.
+- Daily precipitation probabilities and a dedicated rain outlook.
+- Temperature trend chart.
+- Wind direction and gusts.
+- Dew point, visibility, pressure, and cloud cover.
+- Daylight duration and a two-hour daylight window with the lowest forecast rain chance.
+
+### Sun and air quality
+
+- UV outlook with risk levels and practical protection guidance.
+- Local air-quality information with health guidance.
+
+### Your places
+
+- Search for cities without granting location permission.
+- Save and follow multiple cities in one weather watchlist.
+- Add cities from **Saved Places** without replacing the city selected through **Use my current location**.
+- Keep your selected current-location city, display preferences, and saved places stored locally on your device.
+
+### Atmospheric details
+
+- Weather-aware day and night color palettes.
+- Temperature-based palettes for clear and mostly clear conditions:
+  - Cool below **10°C**.
+  - Warm from **10–25°C**.
+  - Deep red above **25°C**.
+- A hurricane-inspired palette for extreme winds.
+- Animated sunshine, moonlight and stars, clouds, wind, rain, snow, fog, and storm flashes.
+- Reduced-motion support.
+- On the home card, only the clear-weather sun moves in a small circle; other weather symbols remain still.
+
+> **Note:** Tsunami data and alerts are not provided by the weather data source.
+
+## 🧭 App sections
+
+Solstice is organized into four main pages:
+
+| Page | What you'll find |
+| --- | --- |
+| **Today** | Current conditions, temperature trend, daylight window, UV outlook, and a shareable forecast. |
+| **Forecast** | Hourly and seven-day forecasts, including daily details. |
+| **Air Quality** | Local air-quality information and health guidance. |
+| **Saved Places** | City search and your multi-city weather watchlist. |
+
+## 🚀 Getting started
+
+### Requirements
+
+- Node.js and npm.
+- An Android or iOS device, simulator, or web browser.
+- Expo Go or a suitable development environment.
+
+### Run locally
+
+Install the dependencies:
+
+```bash
 npm install
+```
+
+Start the Expo development server:
+
+```bash
 npm start
 ```
 
-Use the Expo CLI to open the app on a device or simulator. For web, run `npm run web`.
+Use the Expo CLI prompts to open Solstice on a device or simulator.
 
-## Weather data
+To run the web version:
 
-Solstice uses the free Open-Meteo Forecast, Air Quality, and Geocoding APIs. The live city clock formats the current device time for the location's IANA timezone returned by Open-Meteo. No API key is required. Weather data is provided under CC BY 4.0; attribution is shown in the app.
+```bash
+npm run web
+```
 
-Location access is optional and is requested only when you tap the location button. City search works without location permission.
+## 🌍 Weather data
 
-The city found with **Use my current location**, display preferences, and saved places are stored locally on the device. Search for several cities from Saved Places and add them without changing the saved current-location city. UI components live in `src/components`, with Open-Meteo requests, shared weather types, and formatting helpers kept in separate service, type, and utility modules.
+Solstice is powered by the free **Open-Meteo** APIs:
+
+- Forecast API
+- Air Quality API
+- Geocoding API
+
+**No API key is required.**
+
+The live city clock uses the device's current time, formatted for the selected location's IANA timezone returned by Open-Meteo.
+
+Weather data is provided under **CC BY 4.0**, and attribution is displayed in the app.
+
+### Location and privacy
+
+Location access is optional. Solstice requests location permission only when you tap the location button.
+
+You can search for cities without granting location access. Your selected current-location city, display preferences, and saved places are stored locally on your device.
+
+## 🗂️ Project structure
+
+The project keeps interface components separate from the modules that handle weather data and shared logic.
+
+```text
+src/
+└── components/    # UI components
+
+# Open-Meteo requests, shared weather types,
+# and formatting helpers live in separate
+# service, type, and utility modules.
+```
+
+## 🛠️ Built with
+
+- **Expo** — app development and tooling.
+- **React Native** — cross-platform mobile interface.
+- **Lucide** — consistent, fine-line icons.
+- **Open-Meteo** — weather forecasts, air quality, and geocoding.
+
+---
+
+**Solstice** · A clearer view of the weather.
