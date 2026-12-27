@@ -128,16 +128,67 @@ You can search for cities without granting location access. Your selected curren
 
 ## 🗂️ Project structure
 
-The project keeps interface components separate from the modules that handle weather data and shared logic.
+Solstice keeps the app entry point, reusable interface components, platform hooks, weather services, settings, theme, types, and utility functions organized into separate modules.
 
 ```text
-src/
-└── components/    # UI components
-
-# Open-Meteo requests, shared weather types,
-# and formatting helpers live in separate
-# service, type, and utility modules.
+Solstice/
+├── assets/                         # App icons and splash-screen assets
+├── src/
+│   ├── components/                 # Screens and reusable UI components
+│   │   ├── AirQualityCard.tsx
+│   │   ├── AirQualityPage.tsx
+│   │   ├── CityLocalTime.tsx
+│   │   ├── DayDetailPage.tsx
+│   │   ├── ErrorBanner.tsx
+│   │   ├── ForecastPage.tsx
+│   │   ├── HourlyForecast.tsx
+│   │   ├── OutdoorWindowCard.tsx
+│   │   ├── PageHeading.tsx
+│   │   ├── PageTabBar.tsx
+│   │   ├── PollutantMetric.tsx
+│   │   ├── RainOutlook.tsx
+│   │   ├── SavedCityWeather.tsx
+│   │   ├── SavedPlacesPage.tsx
+│   │   ├── SearchModal.tsx
+│   │   ├── SectionTitle.tsx
+│   │   ├── SettingsModal.tsx
+│   │   ├── SolarPath.tsx
+│   │   ├── SolsticeLogo.tsx
+│   │   ├── SunSafetyCard.tsx
+│   │   ├── TemperatureTrendChart.tsx
+│   │   ├── TodayPage.tsx
+│   │   ├── TopBar.tsx
+│   │   ├── WatchedCitiesSection.tsx
+│   │   ├── WeatherBackdrop.tsx
+│   │   ├── WeatherDetails.tsx
+│   │   ├── WeatherHero.tsx
+│   │   ├── WeatherMetricCard.tsx
+│   │   ├── WeatherScene.tsx
+│   │   ├── WeatherSymbol.tsx
+│   │   └── WeeklyForecast.tsx
+│   ├── hooks/
+│   │   └── useReducedMotion.ts    # Reduced-motion preference
+│   ├── services/
+│   │   └── openMeteo.ts           # Open-Meteo API requests
+│   ├── settings/
+│   │   └── SettingsContext.tsx    # App settings and preferences
+│   ├── theme/
+│   │   └── WeatherTheme.tsx       # Weather-responsive theme
+│   ├── types/
+│   │   └── weather.ts             # Shared weather types
+│   └── utils/
+│       └── weather.ts             # Weather and formatting helpers
+├── App.tsx                        # Root app component
+├── index.ts                       # App entry registration
+├── app.json                       # Expo configuration
+├── eas.json                       # EAS Build configuration
+├── package.json                   # Dependencies and npm scripts
+├── tsconfig.json                  # TypeScript configuration
+├── eslint.config.js               # ESLint configuration
+├── LICENSE
+└── README.md
 ```
+
 
 ## 🛠️ Built with
 
