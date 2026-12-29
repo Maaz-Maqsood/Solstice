@@ -1,23 +1,37 @@
-import Svg, { Path } from "react-native-svg";
 
-type Props = {
-  size?: number;
-};
+import * as React from "react";
+import Svg, { Rect, G, Path, SvgProps } from "react-native-svg";
 
-export default function SolsticeLogo({ size = 36 }: Props) {
-  return (
-    <Svg width={size} height={size} viewBox="367.531 367.504 511.937 511.992">
-      {/* Upper orange half */}
+const SVGComponent = (props: SvgProps) => (
+  <Svg
+    width={40}
+    height={40}
+    viewBox="0 0 512 512"
+    {...props}
+  >
+    <Rect
+      width={512}
+      height={512}
+      rx={100}
+      fill="#FFFFFF"
+    />
+
+    <G transform="translate(76 76) scale(0.7)">
+      {/* Orange upper semicircle */}
       <Path
+        d="M 0 252 A 256 256 0 0 1 512 252 Z"
         fill="#F8774A"
-        d="M 367.5313 619.5 A 256 256 0 0 1 879.4687 619.5 Z"
+        transform="translate(0 4)"
       />
 
-      {/* Lower navy half */}
+      {/* Navy lower semicircle */}
       <Path
+        d="M 512 260 A 256 256 0 0 1 0 260 Z"
         fill="#254365"
-        d="M 879.4687 627.5 A 256 256 0 0 1 367.5313 627.5 Z"
+        transform="translate(0 4)"
       />
-    </Svg>
-  );
-}
+    </G>
+  </Svg>
+);
+
+export default SVGComponent;
