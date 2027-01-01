@@ -1,11 +1,15 @@
 
 import * as React from "react";
-import Svg, { Rect, G, Path, SvgProps } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, Rect, SvgProps } from "react-native-svg";
 
-const SVGComponent = (props: SvgProps) => (
+type Props = SvgProps & {
+  size?: number;
+};
+
+const SVGComponent = ({ size = 40, ...props }: Props) => (
   <Svg
-    width={40}
-    height={40}
+    width={size}
+    height={size}
     viewBox="0 0 512 512"
     {...props}
   >
@@ -15,22 +19,16 @@ const SVGComponent = (props: SvgProps) => (
       rx={100}
       fill="#FFFFFF"
     />
-
-    <G transform="translate(76 76) scale(0.7)">
-      {/* Orange upper semicircle */}
-      <Path
-        d="M 0 252 A 256 256 0 0 1 512 252 Z"
-        fill="#F8774A"
-        transform="translate(0 4)"
-      />
-
-      {/* Navy lower semicircle */}
-      <Path
-        d="M 512 260 A 256 256 0 0 1 0 260 Z"
-        fill="#254365"
-        transform="translate(0 4)"
-      />
-    </G>
+    <Defs>
+      <ClipPath id="solstice-upper">
+        <Rect x="143.5" y="143.5" width="225" height="111" />
+      </ClipPath>
+      <ClipPath id="solstice-lower">
+        <Rect x="143.5" y="257.5" width="225" height="111" />
+      </ClipPath>
+    </Defs>
+    <Circle cx="256" cy="256" r="112.5" fill="#F8774A" clipPath="url(#solstice-upper)" />
+    <Circle cx="256" cy="256" r="112.5" fill="#254365" clipPath="url(#solstice-lower)" />
   </Svg>
 );
 

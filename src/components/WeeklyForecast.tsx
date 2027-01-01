@@ -33,7 +33,11 @@ export default function WeeklyForecast({ forecast, loading, unit, onSelectDay }:
               accessibilityRole="button"
               accessibilityLabel={`View ${index === 0 ? 'today' : formatDay(day)} forecast details`}
               onPress={() => onSelectDay(index)}
-              style={[styles.dayRow, index < forecast.daily.time.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.divider }]}
+              style={({ pressed }) => [
+                styles.dayRow,
+                index < forecast.daily.time.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.divider },
+                { backgroundColor: pressed ? theme.accentSoft : 'transparent', opacity: pressed ? 0.82 : 1 },
+              ]}
             >
               <Text style={[styles.dayName, { color: theme.muted }, index === 0 && { color: theme.text }]}>{index === 0 ? 'Today' : formatDay(day)}</Text>
               <WeatherSymbol name={details.icon} size={18} color={theme.accentStrong} strokeWidth={1.8} />

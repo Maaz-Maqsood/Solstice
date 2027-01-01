@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 512 512">
-<!--White rounded-square background-->
+  <!-- Canonical Solstice mark -->
   <rect width="512" height="512" rx="100" fill="#FFFFFF"/>
-<!--Centered symbol-->
-  <g transform="translate(76 76) scale(0.7)">
-<!--Orange upper semicircle-->
-    <path d="M 0 252 A 256 256 0 0 1 512 252 Z" fill="#F8774A" transform="translate(0 4)"/>
-<!--Navy lower semicircle-->
-    <path d="M 512 260 A 256 256 0 0 1 0 260 Z" fill="#254365" transform="translate(0 4)"/>
+  <g>
+    <clipPath id="upper">
+      <rect x="143.5" y="143.5" width="225" height="111"/>
+    </clipPath>
+    <clipPath id="lower">
+      <rect x="143.5" y="257.5" width="225" height="111"/>
+    </clipPath>
+    <circle cx="256" cy="256" r="112.5" fill="#F8774A" clip-path="url(#upper)"/>
+    <circle cx="256" cy="256" r="112.5" fill="#254365" clip-path="url(#lower)"/>
   </g>
 </svg>

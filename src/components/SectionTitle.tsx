@@ -19,6 +19,6 @@ export default function SectionTitle({ children, trailing }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
-  title: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
-  trailing: { fontSize: 9, letterSpacing: 1.25, fontWeight: '700' },
+  title: { fontSize: 20, fontWeight: '700', letterSpacing: -0.4 },
+  trailing: { fontSize: 10, letterSpacing: 1.2, fontWeight: '700' },
 });

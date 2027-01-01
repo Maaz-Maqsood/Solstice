@@ -70,6 +70,8 @@ export default function HourlyForecast({ forecast, loading, unit }: Props) {
                       {
                         backgroundColor:
                           index === 0 ? theme.accentSoft : theme.surface,
+                        borderWidth: 1,
+                        borderColor: index === 0 ? theme.accent : theme.border,
                       },
                     ]}
                   >

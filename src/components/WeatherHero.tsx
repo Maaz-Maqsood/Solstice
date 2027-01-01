@@ -58,12 +58,28 @@ export default function WeatherHero({
         style={[styles.card, { borderColor: theme.border }]}
       >
         <View style={styles.actions}>
-          <Pressable onPress={onToggleUnit} accessibilityLabel={`Switch to ${unit === 'F' ? 'Celsius' : 'Fahrenheit'}`} style={[styles.unitControl, { backgroundColor: theme.control }]}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onToggleUnit}
+            accessibilityLabel={`Switch to ${unit === 'F' ? 'Celsius' : 'Fahrenheit'}`}
+            style={({ pressed }) => [
+              styles.unitControl,
+              { backgroundColor: theme.control, opacity: pressed ? 0.72 : 1 },
+            ]}
+          >
             <Text style={[styles.unitText, { color: theme.muted }, unit === 'C' && { color: theme.text, fontWeight: '800' }]}>°C</Text>
             <Text style={[styles.unitDivider, { color: theme.subtle }]}>/</Text>
             <Text style={[styles.unitText, { color: theme.muted }, unit === 'F' && { color: theme.text, fontWeight: '800' }]}>°F</Text>
           </Pressable>
-          <Pressable onPress={onRefresh} accessibilityLabel="Refresh weather" style={[styles.actionButton, { backgroundColor: theme.control }]}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onRefresh}
+            accessibilityLabel="Refresh weather"
+            style={({ pressed }) => [
+              styles.actionButton,
+              { backgroundColor: theme.control, opacity: pressed ? 0.72 : 1 },
+            ]}
+          >
             {refreshing ? <ActivityIndicator size="small" color={theme.accentStrong} /> : <WeatherSymbol name="refresh" size={17} color={theme.accentStrong} />}
           </Pressable>
           {canShare ? (
@@ -72,9 +88,10 @@ export default function WeatherHero({
               disabled={!forecast}
               accessibilityRole="button"
               accessibilityLabel="Share weather forecast"
-              style={[
+              style={({ pressed }) => [
                 styles.actionButton,
                 { backgroundColor: theme.control },
+                { opacity: pressed ? 0.72 : 1 },
                 !forecast && styles.disabledAction,
               ]}
             >
@@ -85,7 +102,15 @@ export default function WeatherHero({
               />
             </Pressable>
           ) : null}
-          <Pressable onPress={onToggleFavorite} accessibilityLabel={favorite ? 'Remove saved place' : 'Save this place'} style={[styles.actionButton, { backgroundColor: theme.control }]}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onToggleFavorite}
+            accessibilityLabel={favorite ? 'Remove saved place' : 'Save this place'}
+            style={({ pressed }) => [
+              styles.actionButton,
+              { backgroundColor: theme.control, opacity: pressed ? 0.72 : 1 },
+            ]}
+          >
             <WeatherSymbol name="star" size={17} color={favorite ? theme.accent : theme.accentStrong} fill={favorite ? theme.accent : 'none'} />
           </Pressable>
         </View>
@@ -143,12 +168,12 @@ const styles = StyleSheet.create({
   liveLabel: { fontSize: 10, letterSpacing: 1.45, fontWeight: '700' },
   cityName: { fontSize: 36, fontWeight: '700', letterSpacing: -1.2 },
   countryName: { fontSize: 14, marginTop: 2, marginBottom: 22 },
-  card: { minHeight: 270, borderRadius: 24, borderWidth: 1, padding: 22, overflow: 'hidden', marginBottom: 28 },
+  card: { minHeight: 270, borderRadius: 24, borderWidth: 1, padding: 20, overflow: 'hidden', marginBottom: 28 },
   actions: { position: 'absolute', right: 16, top: 16, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  unitControl: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, height: 32, borderRadius: 11 },
+  unitControl: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, height: 44, borderRadius: 12 },
   unitText: { fontSize: 11, fontWeight: '600' },
   unitDivider: { marginHorizontal: 4, fontSize: 11 },
-  actionButton: { width: 32, height: 32, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  actionButton: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   disabledAction: { opacity: 0.55 },
   heroMain: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 165, paddingTop: 19 },
   eyebrow: { fontSize: 10, letterSpacing: 1.6, fontWeight: '700', marginBottom: 3 },

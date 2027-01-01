@@ -10,7 +10,7 @@ type Props = {
   onChange: (page: PageName) => void;
 };
 
-const tabs: Array<{ name: PageName; label: string; icon: IconName }> = [
+const tabs: { name: PageName; label: string; icon: IconName }[] = [
   { name: 'today', label: 'Today', icon: 'sun' },
   { name: 'forecast', label: 'Forecast', icon: 'cloudSun' },
   { name: 'air', label: 'Air', icon: 'wind' },
@@ -31,7 +31,11 @@ export default function PageTabBar({ activePage, onChange }: Props) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               onPress={() => onChange(tab.name)}
-              style={[styles.tab, active && { backgroundColor: theme.accentSoft }]}
+              style={({ pressed }) => [
+                styles.tab,
+                active && { backgroundColor: theme.accentSoft },
+                { opacity: pressed ? 0.72 : 1 },
+              ]}
             >
               <WeatherSymbol name={tab.icon} size={19} color={active ? theme.accentStrong : theme.subtle} />
               <Text style={[styles.label, { color: active ? theme.accentStrong : theme.subtle }]}>{tab.label}</Text>
@@ -45,7 +49,7 @@ export default function PageTabBar({ activePage, onChange }: Props) {
 
 const styles = StyleSheet.create({
   container: { borderTopWidth: 1 },
-  tabs: { width: '100%', maxWidth: 620, alignSelf: 'center', flexDirection: 'row', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 5 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 47, marginHorizontal: 4, borderRadius: 15, gap: 4 },
-  label: { fontSize: 10, fontWeight: '600' },
+  tabs: { width: '100%', maxWidth: 620, alignSelf: 'center', flexDirection: 'row', paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, marginHorizontal: 4, borderRadius: 15, gap: 3 },
+  label: { fontSize: 11, fontWeight: '700' },
 });
